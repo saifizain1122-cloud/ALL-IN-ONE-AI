@@ -1,0 +1,199 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Orange AI studio</title>
+<meta name="claude:search" content="An orange and black AI studio website. Chat with AI, turn several photos into a wide or tall video with voice-over, edit images and add pictures on top, turn a prompt into spoken audio, and see Pro and Pro Max plans.">
+<style>
+:root{color-scheme:dark;--bg:#0b0907;--panel:#17120e;--line:#3a2a1c;--fg:#fff4e8;--muted:#b8a38f;--or:#ff7a00;--on:#140b02}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:2px solid var(--or);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.logo{font-weight:800;font-size:20px;color:var(--or);text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{color:var(--fg);text-decoration:none;padding:6px 11px;border-radius:99px}
+nav a[aria-current]{background:var(--or);color:var(--on);font-weight:700}
+main{max-width:960px;margin:0 auto;padding-block:22px;padding-left:16px;padding-right:16px}
+h1{font-size:clamp(30px,8vw,56px);line-height:1.1;margin:18px 0 10px}h1 span{color:var(--or)}
+h2{margin:0 0 14px;color:var(--or)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+a.card{color:var(--fg);text-decoration:none}a.card b{color:var(--or);display:block;font-size:18px}
+button,.btn{background:var(--or);color:var(--on);border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+button.alt,.btn{background:transparent;color:var(--or);border:1px solid var(--or)}
+button:disabled{opacity:.45;cursor:default}
+input,textarea,select{font:inherit;background:#0f0b08;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;max-width:100%}
+textarea{width:100%;resize:vertical}input[type=range]{padding:0;accent-color:var(--or);width:100%}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+#log{height:52vh;min-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 14px;border-radius:14px;max-width:85%;background:#241b13}
+.me{align-self:flex-end;background:var(--or);color:var(--on)}
+.bar{display:flex;gap:8px;margin-top:12px;align-items:flex-end}.bar textarea{flex:1;min-width:0}
+.plus{width:44px;height:44px;padding:0;font-size:24px;flex:none;display:grid;place-items:center}
+canvas{display:block;max-width:100%;max-height:65vh;margin:12px auto 0;background:#000;border:1px solid var(--line);border-radius:10px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.thumbs img{width:70px;height:70px;object-fit:cover;border-radius:8px;border:1px solid var(--or)}
+.note{color:var(--muted);font-size:13px}
+.price{font-size:40px;font-weight:800;color:var(--or)}
+label{display:block}
+</style>
+<header><a class="logo" href="#home">● Orange AI</a>
+<nav><a href="#home">Home</a><a href="#chat">Chat</a><a href="#video">Video</a><a href="#image">Image</a><a href="#audio">Audio</a><a href="#plans">Plans</a></nav></header>
+<main>
+<section id="home">
+<h1 style="font-size:clamp(48px,15vw,128px);font-weight:900;text-align:center;line-height:1">All in one <span>AI</span></h1>
+<p class="note" style="text-align:center">Chat, video, image and audio. Pick a tool to start.</p>
+<div class="row" style="justify-content:center"><a class="btn" href="#chat">Start chatting</a></div>
+<div class="grid">
+<a class="card" href="#chat"><b>Chat</b>Ask anything, attach a picture</a>
+<a class="card" href="#video"><b>Video</b>Photos to wide or tall video with voice-over</a>
+<a class="card" href="#image"><b>Image editing</b>Filters and picture-on-picture</a>
+<a class="card" href="#audio"><b>Audio</b>Prompt to spoken audio</a>
+</div></section>
+
+<section id="chat" hidden><h2>AI chat</h2>
+<div class="card"><div id="log" aria-live="polite"><div class="msg">Hello! Type your question below. Tap + to add a picture.</div></div>
+<div id="att" class="note"></div>
+<div class="bar"><label class="btn plus" title="Add picture">+<input id="cfile" type="file" accept="image/*" hidden></label>
+<textarea id="cin" rows="1" placeholder="Enter your prompt" aria-label="Prompt"></textarea><button id="send">Send</button></div></div></section>
+
+<section id="video" hidden><h2>Video maker</h2>
+<div class="card">
+<label class="btn">+ Add multiple photos<input id="vfiles" type="file" accept="image/*" multiple hidden></label> <button class="alt" id="vclear">Clear</button>
+<div class="thumbs" id="thumbs"></div>
+<div class="row"><select id="shape" aria-label="Shape"><option value="wide">Wide 16:9</option><option value="tall">Tall 9:16</option></select>
+<select id="secs" aria-label="Seconds per photo"><option value="2">2 sec per photo</option><option value="3" selected>3 sec per photo</option><option value="5">5 sec per photo</option></select></div>
+<p><textarea id="vprompt" rows="2" placeholder="Video idea, e.g. a trip to the mountains" aria-label="Video idea"></textarea></p>
+<button class="alt" id="vwrite">Write voice-over with AI</button>
+<p><textarea id="vtext" rows="3" placeholder="Voice-over text (also shown as captions)" aria-label="Voice-over text"></textarea></p>
+<button class="alt" id="vhear">Hear voice-over</button>
+<label class="row">Your voice-over or music file (goes into the video): <input id="vaudio" type="file" accept="audio/*"></label>
+<div class="row"><button id="vmake">Create video</button><button id="vsave" hidden>Download video</button></div>
+<p class="note" id="vstat">The computer voice can be heard here but cannot be saved into the file. For sound in the video, record your voice on your phone and add that file.</p>
+<canvas id="vc" width="1280" height="720"></canvas></div></section>
+
+<section id="image" hidden><h2>Image editing</h2>
+<div class="card">
+<div class="row"><label class="btn">Open main image<input id="base" type="file" accept="image/*" hidden></label>
+<label class="btn">+ Insert images on it<input id="over" type="file" accept="image/*" multiple hidden></label></div>
+<canvas id="ic" width="800" height="600"></canvas>
+<p class="note">Drag an inserted picture to move it. Tap one to select it.</p>
+<div class="grid" style="margin-top:0">
+<label>Brightness<input type="range" id="bri" min="30" max="170" value="100"></label>
+<label>Contrast<input type="range" id="con" min="30" max="170" value="100"></label>
+<label>Color<input type="range" id="sat" min="0" max="200" value="100"></label>
+<label>Inserted picture size<input type="range" id="size" min="10" max="100" value="35"></label></div>
+<div class="row"><button class="alt" id="rot">Rotate</button><button class="alt" id="bw">Black and white</button><button class="alt" id="del">Remove selected</button><button id="isave">Download image</button></div>
+<p class="note" id="istat"></p></div></section>
+
+<section id="audio" hidden><h2>Prompt to audio</h2>
+<div class="card"><textarea id="aprompt" rows="3" placeholder="e.g. a short story about a tiger, in Hindi" aria-label="Audio prompt"></textarea>
+<div class="row"><select id="alang" aria-label="Voice language"><option value="en-IN">English (India)</option><option value="hi-IN">Hindi</option></select>
+<button id="amake">Make audio</button><button class="alt" id="aplay">Play again</button><button class="alt" id="astop">Stop</button></div>
+<p id="atext" style="white-space:pre-wrap"></p>
+<p class="note" id="astat">Audio plays with your device's voice. It cannot be downloaded in this version.</p></div></section>
+
+<section id="plans" hidden><h2>Subscription</h2>
+<div class="grid" style="margin-top:0">
+<div class="card"><b>Pro</b><div class="price">₹1000</div><p class="note">per month</p><p>More chats, longer videos, image and audio tools</p><button class="buy">Choose Pro</button></div>
+<div class="card" style="border:2px solid var(--or)"><b>Pro Max</b><div class="price">₹2000</div><p class="note">per month</p><p>Everything in Pro, highest limits, priority</p><button class="buy">Choose Pro Max</button></div></div>
+<p class="note" id="pstat">Payments are not connected yet. No money is taken.</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function route(){const h=(location.hash.slice(1))||'home';const ok=$(h)&&$(h).tagName==='SECTION'?h:'home';
+document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==ok);
+document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+ok?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+
+const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const sampleP=use('sample'),dlP=use('downloads');
+const why=e=>e&&e.code==='rate_limited'?'Too many requests. Wait a little and try again.':'AI did not answer. Sign in to Claude, allow AI for this page, and try again.';
+
+/* chat */
+const hist=[];let pic=null,busy=false;
+function bubble(t,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');d.textContent=t;$('log').append(d);$('log').scrollTop=1e9;return d}
+$('cfile').onchange=e=>{pic=e.target.files[0]||null;$('att').textContent=pic?'Attached: '+pic.name:'';e.target.value=''};
+async function send(){const t=$('cin').value.trim();if(!t||busy)return;busy=true;$('send').disabled=true;
+bubble(t+(pic?' 📎':''),true);const out=bubble('Thinking…');
+const s=await sampleP;
+if(!s){out.textContent='AI chat works only when this page is opened on claude.ai while signed in.'}
+else{try{const msgs=[...hist.slice(-12),{role:'user',content:t}];const o={cache:false,onText:({text})=>{out.textContent=text;$('log').scrollTop=1e9}};
+if(pic){const l=await s.limits();if(l.images)o.images=[pic];else out.textContent='Pictures are not supported here.'}
+const r=await s(msgs,o);out.textContent=r.text;hist.push({role:'user',content:t},{role:'assistant',content:r.text});$('cin').value='';pic=null;$('att').textContent=''}catch(e){out.textContent=why(e)}}
+busy=false;$('send').disabled=false}
+$('send').onclick=send;$('cin').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+
+const load=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(f)});
+async function loadAll(files){const r=await Promise.allSettled([...files].map(load));return r.filter(x=>x.status==='fulfilled').map(x=>x.value)}
+async function save(blob,name,stat){const d=await dlP;if(!d){stat.textContent='Download is not available in this view.';return}
+try{await d.save({filename:name,data:blob})}catch(e){stat.textContent='File was not saved.'}}
+function speak(text,lang){if(!window.speechSynthesis)return false;speechSynthesis.cancel();
+(text.match(/[^.!?।\n]+[.!?।]*/g)||[text]).forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang=lang;speechSynthesis.speak(u)});return true}
+const lang=t=>/[\u0900-\u097F]/.test(t)?'hi-IN':'en-IN';
+
+/* video */
+let photos=[],vblob=null,rec=false;const vc=$('vc'),vx=vc.getContext('2d');
+function frame(img,p,cap){const W=vc.width,H=vc.height;vx.fillStyle='#000';vx.fillRect(0,0,W,H);
+if(img){const k=Math.min(W/img.width,H/img.height)*(1+.06*p),w=img.width*k,h=img.height*k;vx.drawImage(img,(W-w)/2,(H-h)/2,w,h)}
+if(cap){vx.font='bold '+Math.round(Math.min(W,H)*.045)+'px system-ui';vx.textAlign='center';const lines=[''];
+for(const w of cap.split(/\s+/)){const i=lines.length-1,n=(lines[i]+' '+w).trim();if(vx.measureText(n).width>W*.85&&lines[i])lines.push(w);else lines[i]=n}
+const lh=Math.min(W,H)*.062,y=H-lh*lines.length-H*.04;vx.fillStyle='rgba(0,0,0,.6)';vx.fillRect(0,y,W,lh*lines.length+lh*.4);vx.fillStyle='#ffb366';lines.forEach((l,i)=>vx.fillText(l,W/2,y+lh*(i+.95)))}}
+function preview(){const tall=$('shape').value==='tall';vc.width=tall?720:1280;vc.height=tall?1280:720;frame(photos[0],0,'')}
+$('shape').onchange=()=>{if(!rec)preview()};
+$('vfiles').onchange=async e=>{const n=await loadAll(e.target.files);e.target.value='';photos.push(...n);n.forEach(i=>{const t=new Image();t.src=i.src;t.alt='photo';$('thumbs').append(t)});preview()};
+$('vclear').onclick=()=>{if(rec)return;photos=[];$('thumbs').textContent='';$('vsave').hidden=true;preview()};
+$('vhear').onclick=()=>{const t=$('vtext').value.trim();if(!t)$('vstat').textContent='Write the voice-over text first.';else if(!speak(t,lang(t)))$('vstat').textContent='This browser has no computer voice.'};
+async function ask(prompt,btn,stat){const s=await sampleP;if(!s){stat.textContent='AI works only when this page is opened on claude.ai while signed in.';return null}
+btn.disabled=true;stat.textContent='Writing…';try{const r=await s(prompt,{cache:false});stat.textContent='';return r.text.trim()}catch(e){stat.textContent=why(e);return null}finally{btn.disabled=false}}
+$('vwrite').onclick=async()=>{const p=$('vprompt').value.trim();if(!p){$('vstat').textContent='Enter a video idea first.';return}
+const t=await ask('Write a short video voice-over of at most 30 words, plain text only, in the same language as this idea: '+p,$('vwrite'),$('vstat'));if(t)$('vtext').value=t};
+$('vmake').onclick=async()=>{const st=$('vstat');if(!photos.length){st.textContent='Add at least one photo first.';return}
+if(!window.MediaRecorder||!vc.captureStream){st.textContent='This browser cannot create video. Try Google Chrome.';return}
+rec=true;$('vmake').disabled=true;$('vsave').hidden=true;preview();let actx=null,src=null;
+try{const stream=vc.captureStream(30),f=$('vaudio').files[0];
+if(f){actx=new AudioContext();await actx.resume();const buf=await actx.decodeAudioData(await f.arrayBuffer());const dest=actx.createMediaStreamDestination();src=actx.createBufferSource();src.buffer=buf;src.connect(dest);stream.addTrack(dest.stream.getAudioTracks()[0])}
+const type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));const mr=new MediaRecorder(stream,type?{mimeType:type}:{});const parts=[];
+mr.ondataavailable=e=>parts.push(e.data);const done=new Promise(r=>mr.onstop=r);
+const each=+$('secs').value*1000,total=each*photos.length,words=$('vtext').value.trim().split(/\s+/).filter(Boolean),groups=Math.ceil(words.length/8);
+st.textContent='Creating video… keep this screen open.';mr.start();src&&src.start();const t0=performance.now();
+await new Promise(res=>{(function tick(){const t=performance.now()-t0;const i=Math.min(photos.length-1,Math.floor(t/each));const g=Math.min(groups-1,Math.floor(t/total*groups));
+frame(photos[i],Math.min(1,(t-i*each)/each),words.slice(g*8,g*8+8).join(' '));t<total?requestAnimationFrame(tick):res()})()});
+mr.stop();await done;vblob=new Blob(parts,{type:mr.mimeType||type||'video/webm'});st.textContent='Video ready.';$('vsave').hidden=false}
+catch(e){st.textContent='Could not create the video. Try another audio file or fewer photos.'}
+finally{actx&&actx.close();rec=false;$('vmake').disabled=false}};
+$('vsave').onclick=()=>save(vblob,'video.'+(vblob.type.includes('mp4')?'mp4':'webm'),$('vstat'));
+preview();
+
+/* image */
+const ic=$('ic'),ix=ic.getContext('2d');let base=null,rot=0,gray=false,layers=[],sel=null,drag=null;
+function draw(mark=true){const side=rot%2;let w=800,h=600;if(base){const k=Math.min(1,1600/Math.max(base.width,base.height));w=base.width*k;h=base.height*k}
+const cw=Math.round(side?h:w),ch=Math.round(side?w:h);if(ic.width!==cw||ic.height!==ch){ic.width=cw;ic.height=ch}
+ix.clearRect(0,0,cw,ch);ix.save();ix.filter=`brightness(${$('bri').value}%) contrast(${$('con').value}%) saturate(${$('sat').value}%) grayscale(${gray?1:0})`;
+ix.translate(cw/2,ch/2);ix.rotate(rot*Math.PI/2);if(base)ix.drawImage(base,-w/2,-h/2,w,h);ix.restore();
+for(const l of layers){l.w=cw*l.s;l.h=l.w*l.img.height/l.img.width;ix.drawImage(l.img,l.x*cw-l.w/2,l.y*ch-l.h/2,l.w,l.h);
+if(mark&&l===sel){ix.strokeStyle='#ff7a00';ix.lineWidth=Math.max(3,cw/250);ix.strokeRect(l.x*cw-l.w/2,l.y*ch-l.h/2,l.w,l.h)}}}
+$('base').onchange=async e=>{const [i]=await loadAll(e.target.files);e.target.value='';if(i){base=i;rot=0;draw()}};
+$('over').onchange=async e=>{for(const img of await loadAll(e.target.files)){sel={img,x:.5,y:.5,s:$('size').value/100};layers.push(sel)}e.target.value='';draw()};
+['bri','con','sat'].forEach(id=>$(id).oninput=()=>draw());
+$('size').oninput=()=>{if(sel){sel.s=$('size').value/100;draw()}};
+$('rot').onclick=()=>{rot=(rot+1)%4;draw()};$('bw').onclick=()=>{gray=!gray;draw()};
+$('del').onclick=()=>{layers=layers.filter(l=>l!==sel);sel=null;draw()};
+const at=e=>{const r=ic.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+ic.onpointerdown=e=>{const[x,y]=at(e);sel=[...layers].reverse().find(l=>Math.abs(x-l.x)*ic.width<l.w/2&&Math.abs(y-l.y)*ic.height<l.h/2)||null;
+if(sel){drag=[x-sel.x,y-sel.y];$('size').value=sel.s*100;ic.setPointerCapture(e.pointerId);ic.style.touchAction='none'}draw()};
+ic.onpointermove=e=>{if(drag&&sel){const[x,y]=at(e);sel.x=x-drag[0];sel.y=y-drag[1];draw()}};
+ic.onpointerup=ic.onpointercancel=()=>{drag=null};
+ic.addEventListener('touchstart',e=>{const t=e.touches[0],[x,y]=at(t);if(layers.some(l=>Math.abs(x-l.x)*ic.width<l.w/2&&Math.abs(y-l.y)*ic.height<l.h/2))e.preventDefault()},{passive:false});
+$('isave').onclick=()=>{if(!base&&!layers.length){$('istat').textContent='Open an image first.';return}draw(false);ic.toBlob(b=>{draw();save(b,'edited.png',$('istat'))})};
+draw();
+
+/* audio */
+let script='';
+function play(){if(script&&!speak(script,$('alang').value))$('astat').textContent='This browser has no computer voice. Try Google Chrome.'}
+$('amake').onclick=async()=>{const p=$('aprompt').value.trim();if(!p){$('astat').textContent='Enter a prompt first.';return}
+speechSynthesis?.speak(new SpeechSynthesisUtterance(''));
+const l=$('alang').value==='hi-IN'?'Hindi (Devanagari script)':'English';
+const t=await ask('Write a spoken script of at most 100 words in '+l+', plain text only, for this request: '+p,$('amake'),$('astat'));if(t){script=t;$('atext').textContent=t;play()}};
+$('aplay').onclick=play;$('astop').onclick=()=>window.speechSynthesis?.cancel();
+document.querySelectorAll('.buy').forEach(b=>b.onclick=()=>$('pstat').textContent=b.textContent.replace('Choose ','')+' selected. Payments are not connected yet, so no money is taken.');
+</script>
+
+</body></html>
